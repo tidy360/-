@@ -3416,5 +3416,27 @@ renderModal=function(){
 };
 })();
 </script>
+  <script>
+/* ===== صافي الربح التراكمي (لا يتصفّر شهرياً) ===== */
+(function(){
+const _pd = pgDashboard;
+pgDashboard = function(){
+  let h = _pd();
+  const all = {from:new Date(0), to:new Date(8640000000000000)};
+  const totalRev = revenueInRange(all); // حجوزات + اشتراكات + منتجات
+  const totalExp = (DB.expenses||[]).reduce((s,e)=>s+Number(e.amount||0),0);
+  const net = totalRev - totalExp;
+
+  // استبدال بطاقة "صافي ربح الشهر" بالتراكمي
+  h = h.replace(/<div class="kpi"><div class="l">صافي ربح الشهر<\/div><div class="v num">.*?<\/div><div class="bar"><\/div><\/div>/,
+    () => kpi('صافي الربح (تراكمي)', fmtMoney(net)));
+
+  // تحديث الملاحظة
+  h = h.replace(/صافي ربح الشهر = [^<]*/,
+    'صافي الربح (تراكمي) = إجمالي الإيرادات منذ البداية (حجوزات واشتراكات ومنتجات) − إجمالي المصروفات منذ البداية. لا يتصفّر مع بداية الشهر. إيرادات اليوم والأسبوع تشمل مبيعات المنتجات.');
+  return h;
+};
+})();
+</script>
 </body>
 </html>
